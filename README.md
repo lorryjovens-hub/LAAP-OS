@@ -63,6 +63,9 @@ docs/contracts/        身体契约规范（人类可读）
 docs/adr/              架构决策记录
 contracts/v0.1/        JSON Schema 与示例
 prototype/             第 0 期 laapd-lite 参考原型（Python）
+android/laapd-lite/    Android 身体桥源码（未编译）
+integrations/          DSH-Go 原生插件「LAAP 身体」
+scripts/               启动脚本
 tools/                 契约校验脚本
 ```
 

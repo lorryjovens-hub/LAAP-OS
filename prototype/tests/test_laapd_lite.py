@@ -5,6 +5,7 @@ import shutil
 import socket
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -396,6 +397,167 @@ class SocketServerTests(unittest.TestCase):
                     pass
             server.stop()
             shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+class JsonLineClient:
+    def __init__(self, *, path=None, host: str = "127.0.0.1", port: int | None = None, auth: str | None = None):
+        if path is not None:
+            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            sock.settimeout(5)
+            sock.connect(str(path))
+        else:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(5)
+            sock.connect((host, port))
+        self._sock = sock
+        self._file = sock.makefile("rwb")
+        self.auth = auth
+
+    def send(self, obj: dict) -> None:
+        payload = dict(obj)
+        if self.auth is not None and "auth" not in payload:
+            payload["auth"] = self.auth
+        self._file.write((json.dumps(payload) + "\n").encode("utf-8"))
+        self._file.flush()
+
+    def read(self) -> dict:
+        line = self._file.readline()
+        if not line:
+            raise AssertionError("expected a JSON line from server")
+        return json.loads(line.decode("utf-8"))
+
+    def call(self, obj: dict) -> dict:
+        self.send(obj)
+        return self.read()
+
+    def close(self) -> None:
+        try:
+            self._file.close()
+        except OSError:
+            pass
+        try:
+            self._sock.close()
+        except OSError:
+            pass
+
+
+class ExternalExecutorTests(unittest.TestCase):
+    def test_dispatch_and_result(self) -> None:
+        daemon = LaapdLite(now_ms=FakeClock())
+        events: list[dict] = []
+        daemon.subscribe(topics=["act.result"], callback=events.append, max_privacy="personal")
+        record = daemon.register_executor(["system.set_timer"])
+
+        submitted = daemon.submit_action(
+            {"capability": "system.set_timer", "args": {"duration_seconds": 60}}
+        )
+        self.assertEqual(submitted["decision"], "allow")
+        self.assertEqual(submitted["status"], "dispatched")
+        self.assertEqual(daemon.effects, [])
+
+        action = daemon.executor_next(record["executor_id"])
+        self.assertIsNotNone(action)
+        assert action is not None
+        self.assertEqual(action["capability"], "system.set_timer")
+        self.assertIsNone(daemon.executor_next(record["executor_id"]))
+
+        result = daemon.executor_result(
+            record["executor_id"], action["action_id"], "succeeded", evidence="timer set"
+        )
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(len(daemon.effects), 1)
+        self.assertEqual(events[0]["payload"]["status"], "succeeded")
+        self.assertEqual(events[0]["payload"]["evidence"], "timer set")
+
+        replay = daemon.submit_action(
+            {
+                "action_id": action["action_id"],
+                "capability": "system.set_timer",
+                "args": {"duration_seconds": 60},
+            }
+        )
+        self.assertTrue(replay.get("idempotent_replay"))
+        self.assertEqual(len(daemon.effects), 1)
+
+    def test_unregister_fails_inflight_action(self) -> None:
+        daemon = LaapdLite(now_ms=FakeClock())
+        record = daemon.register_executor(["system.open_app"])
+        submitted = daemon.submit_action(
+            {"capability": "system.open_app", "args": {"package": "com.example.app"}}
+        )
+        self.assertEqual(submitted["status"], "dispatched")
+        self.assertTrue(daemon.unregister_executor(record["executor_id"]))
+        self.assertEqual(daemon.effects[-1]["status"], "failed")
+        self.assertTrue(daemon.verify_audit())
+
+    def test_tcp_bridge_end_to_end(self) -> None:
+        daemon = LaapdLite(now_ms=FakeClock())
+        server = LaapdSocketServer(
+            daemon, auth_token="t0k", tcp_host="127.0.0.1", tcp_port=0
+        ).start()
+        ctl = bridge = None
+        try:
+            ctl = JsonLineClient(port=server.bound_port, auth="t0k")
+            subscribed = ctl.call(
+                {
+                    "op": "subscribe",
+                    "topics": ["sense.notification", "act.result"],
+                    "max_privacy": "sensitive",
+                }
+            )
+            self.assertTrue(subscribed["ok"])
+
+            bridge = JsonLineClient(port=server.bound_port, auth="t0k")
+            registered = bridge.call(
+                {"op": "register_executor", "capabilities": ["system.set_timer"]}
+            )
+            self.assertTrue(registered["ok"])
+            executor_id = registered["executor_id"]
+
+            self.assertTrue(
+                ctl.call({"op": "grant_consent", "scope": "notifications.meta"})["ok"]
+            )
+            ingested = bridge.call({"op": "ingest", "event": notification(1)})
+            self.assertTrue(ingested["accepted"])
+            streamed = ctl.read()
+            self.assertEqual(streamed["event"]["topic"], "sense.notification")
+
+            submitted = ctl.call(
+                {
+                    "op": "action",
+                    "request": {
+                        "capability": "system.set_timer",
+                        "args": {"duration_seconds": 60},
+                    },
+                }
+            )
+            self.assertEqual(submitted["status"], "dispatched")
+
+            next_msg = bridge.call({"op": "executor_next", "executor_id": executor_id})
+            action = next_msg["action"]
+            self.assertIsNotNone(action)
+            done = bridge.call(
+                {
+                    "op": "executor_result",
+                    "executor_id": executor_id,
+                    "action_id": action["action_id"],
+                    "status": "succeeded",
+                    "evidence": "timer set",
+                }
+            )
+            self.assertTrue(done["ok"])
+            self.assertEqual(done["status"], "succeeded")
+
+            result_event = ctl.read()
+            self.assertEqual(result_event["event"]["topic"], "act.result")
+            self.assertEqual(result_event["event"]["payload"]["evidence"], "timer set")
+            self.assertTrue(ctl.call({"op": "audit_verify"})["valid"])
+        finally:
+            if ctl is not None:
+                ctl.close()
+            if bridge is not None:
+                bridge.close()
+            server.stop()
 
 
 if __name__ == "__main__":

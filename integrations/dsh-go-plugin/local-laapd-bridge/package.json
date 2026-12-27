@@ -1,0 +1,67 @@
+{
+  "name": "local-laapd-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "LAAP 身体",
+      "en": "LAAP Body"
+    },
+    "icon": "agent",
+    "wants": [],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "laap-pause",
+          "label": {
+            "zh": "生命暂停",
+            "en": "Pause"
+          },
+          "icon": "pause"
+        },
+        {
+          "id": "laap-resume",
+          "label": {
+            "zh": "恢复生命",
+            "en": "Resume"
+          },
+          "icon": "play"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "laap-strip",
+          "icon": "agent",
+          "text": "LAAP 离线",
+          "panel": "laap-panel"
+        }
+      ],
+      "panels": [
+        {
+          "id": "laap-panel",
+          "title": {
+            "zh": "LAAP 身体",
+            "en": "LAAP Body"
+          },
+          "icon": "agent",
+          "placement": [
+            "chat.panel",
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}
