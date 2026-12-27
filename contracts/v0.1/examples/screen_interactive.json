@@ -1,0 +1,23 @@
+{
+  "schema": "laap.body.event/v0.1",
+  "event_id": "01MAWNP9RAJYJACPJSBJ6GP1JW",
+  "seq": 103,
+  "ts_unix_ms": 1798406040000,
+  "monotonic_ns": 4250012000000,
+  "device_id": "local",
+  "source": "android.power",
+  "topic": "sense.screen",
+  "kind": "interactive_changed",
+  "privacy": "personal",
+  "importance": "ambient",
+  "retention": "short",
+  "redaction": {
+    "state": "none"
+  },
+  "adapter": "laapd-lite",
+  "trace_id": null,
+  "payload": {
+    "interactive": true,
+    "locked": false
+  }
+}

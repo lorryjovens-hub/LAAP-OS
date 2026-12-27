@@ -1,0 +1,27 @@
+{
+  "schema": "laap.body.event/v0.1",
+  "event_id": "01MAWNP9RASGPD9AKG0FJ18JNR",
+  "seq": 104,
+  "ts_unix_ms": 1798406040000,
+  "monotonic_ns": 4250012000000,
+  "device_id": "local",
+  "source": "laapd.arbiter",
+  "topic": "act.result",
+  "kind": "action_completed",
+  "privacy": "personal",
+  "importance": "attention",
+  "retention": "session",
+  "redaction": {
+    "state": "none"
+  },
+  "consent_ref": "cons-20261228-0002",
+  "adapter": "laapd-lite",
+  "trace_id": "tr-01MAWNP9RASGPD9AKG0FJ18JNR",
+  "payload": {
+    "action_id": "act-01MAWNP9RASGPD9AKG0FJ18JNR",
+    "capability": "system.set_timer",
+    "risk": "L1",
+    "status": "succeeded",
+    "evidence": "timer set for 07:00"
+  }
+}

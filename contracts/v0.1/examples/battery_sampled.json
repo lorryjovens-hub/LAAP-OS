@@ -1,0 +1,21 @@
+{
+  "schema": "laap.body.event/v0.1",
+  "event_id": "01MAWNP9R9F86AQKVV2KPCJJD5",
+  "seq": 102,
+  "ts_unix_ms": 1798406040000,
+  "monotonic_ns": 4250012000000,
+  "device_id": "local",
+  "source": "android.battery",
+  "topic": "body.power",
+  "kind": "battery_sampled",
+  "privacy": "personal",
+  "importance": "ambient",
+  "retention": "short",
+  "adapter": "laapd-lite",
+  "trace_id": null,
+  "payload": {
+    "level_percent": 63,
+    "charging": true,
+    "temperature_c": 32.4
+  }
+}

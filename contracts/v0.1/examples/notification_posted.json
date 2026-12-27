@@ -1,0 +1,28 @@
+{
+  "schema": "laap.body.event/v0.1",
+  "event_id": "01MAWNP9R9GCZ14KEMSTDG13ZN",
+  "seq": 101,
+  "ts_unix_ms": 1798406040000,
+  "monotonic_ns": 4250012000000,
+  "device_id": "local",
+  "source": "android.notification",
+  "topic": "sense.notification",
+  "kind": "posted",
+  "privacy": "sensitive",
+  "importance": "attention",
+  "retention": "short",
+  "redaction": {
+    "state": "metadata_only",
+    "reason": "content consent not granted"
+  },
+  "consent_ref": "cons-20261228-0001",
+  "adapter": "laapd-lite",
+  "trace_id": null,
+  "payload": {
+    "package": "com.example.chat",
+    "category": "msg",
+    "priority": 0,
+    "ongoing": false,
+    "text_available": false
+  }
+}

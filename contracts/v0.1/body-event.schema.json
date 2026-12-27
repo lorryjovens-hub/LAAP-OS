@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://laap.cn/schemas/body-event-v0.1.json",
+  "title": "LAAP Body Event v0.1",
+  "description": "设备内身体事件信封。payload 结构由 topic + kind 约定，见 docs/contracts/body-event-bus.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "event_id",
+    "seq",
+    "ts_unix_ms",
+    "monotonic_ns",
+    "device_id",
+    "source",
+    "topic",
+    "kind",
+    "privacy",
+    "importance",
+    "retention",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": "laap.body.event/v0.1"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "ULID，全局唯一，作为幂等键"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "同一 (device_id, source) 内单调递增"
+    },
+    "ts_unix_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "monotonic_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9_]+)+$"
+    },
+    "topic": {
+      "enum": [
+        "body.power",
+        "body.network",
+        "body.thermal",
+        "sense.screen",
+        "sense.notification",
+        "sense.location",
+        "sense.audio",
+        "sense.motion",
+        "sense.time",
+        "act.result",
+        "life.state",
+        "system.boot"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "privacy": {
+      "enum": ["public", "personal", "sensitive", "secret"]
+    },
+    "importance": {
+      "enum": ["ambient", "attention", "interrupt"]
+    },
+    "retention": {
+      "enum": ["ephemeral", "short", "session", "durable"]
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "enum": ["none", "metadata_only", "withheld"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "consent_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "adapter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "trace_id": {
+      "type": ["string", "null"],
+      "maxLength": 64
+    },
+    "payload": {
+      "type": "object"
+    },
+    "ext": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "privacy": {
+            "const": "secret"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "retention": {
+            "const": "ephemeral"
+          }
+        }
+      }
+    }
+  ]
+}
