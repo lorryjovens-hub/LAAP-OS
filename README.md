@@ -90,6 +90,7 @@ python3 tools/validate_contracts.py
 - [docs/android-integration.md](docs/android-integration.md) — Android 侧落地蓝图
 - [docs/glossary.md](docs/glossary.md) — 术语表
 - [docs/roadmap.md](docs/roadmap.md) — 路线图与验收标准
+- [docs/research/2026-12-28-taku-os-aohp.md](docs/research/2026-12-28-taku-os-aohp.md) — Taku OS 与 AOHP 调研
 - `docs/adr/` — 架构决策记录
 
 ## 许可证
