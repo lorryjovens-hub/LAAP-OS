@@ -91,6 +91,7 @@ python3 tools/validate_contracts.py
 - [docs/glossary.md](docs/glossary.md) — 术语表
 - [docs/roadmap.md](docs/roadmap.md) — 路线图与验收标准
 - [docs/research/2026-12-28-taku-os-aohp.md](docs/research/2026-12-28-taku-os-aohp.md) — Taku OS 与 AOHP 调研
+- [docs/research/2026-12-28-android-agent-stack.md](docs/research/2026-12-28-android-agent-stack.md) — Android Agent 栈四层定制路线
 - `docs/adr/` — 架构决策记录
 
 ## 许可证

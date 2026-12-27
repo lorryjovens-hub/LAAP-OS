@@ -23,3 +23,4 @@
 
 - 纯特权 App + Shizuku:权限与保活始终是补丁,放弃。
 - 把权限门放进内核:边界不清,耦合过重。
+- 把 Agent/身体服务整体塞进 `system_server`（systemcontrol、frankenstein-bridge、agenriod 一类做法）:内部接口最直接,但崩溃域、升级与上游合并成本高,放弃;只在确有必要时留薄钩子。

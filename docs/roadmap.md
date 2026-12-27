@@ -2,11 +2,23 @@
 
 状态：Draft · 2026-12-28
 
+## 定制深度（四层）
+
+| 层 | 做什么 | 代表参考 |
+|---|---|---|
+| 应用层 | 不刷 ROM：特权 App + 无障碍/Shizuku/虚拟屏 | Eta、SAR、`laapd-lite` |
+| 系统服务层 | 常驻服务 + Binder 能力接口 | systemcontrol、frankenstein-bridge、`laapd` |
+| ROM 层 | 自编镜像、平台签名组件、默认 Home | Taku OS、agenriod、OctoSense |
+| 内核层 | 仅实验：Root 管理/隐藏补丁 | KernelSU/APatch（不进产品，见 ADR-0006） |
+
+四层是定制深度，不是必须一条路走到底；LAAP-OS 走应用层 → 系统服务层 → ROM 层，内核层只作实验。
+
 ## 第 0 期 · 可住进来的壳（不刷机）
 
 **目标**：在当前手机上跑通「感知 → 判断 → 确认 → 行动 → 结果 → 审计」闭环,冻结第一版契约。
 
 - `laapd-lite` 特权 App:通知监听、无障碍、亮灭屏、电量/网络/运动;loopback 事件总线。
+- 可选加速:在已 Root 备用机装 Eta 或刷 SAR Root 模块,验证「常驻 + 虚拟屏静默执行 + 系统入口唤起」;只作行为参考,不把 Root 当产品依赖。
 - 内核适配器:接入现有 LAAP/DSH-Go 链路,先用规则 + 小模型做注意力判断。
 - 存在界面最小版:悬浮卡片 + 确认面板 + 停止开关。
 - 动作:优先复用 DSH-Go 手机工具与 `laap-phone-autopilot`,失败再补 UI 自动化。
@@ -25,6 +37,7 @@
 
 - 选定设备并打通编译、刷机、回滚。
 - Rust `laapd`:Binder 接口、事件总线、权限门、动作仲裁、审计。
+- AppFunctions 适配:持有 `EXECUTE_APP_FUNCTIONS`,把 App 能力映射进能力目录(ADR-0005)。
 - 签名权限 + SELinux 域 `laapd` / `laap_core`;权限门 fail-closed。
 - 启动、崩溃重启、经典模式回退。
 - 自建 OTA 与签名;版本迁移工具。
