@@ -62,6 +62,7 @@ docs/                  章程、架构、路线图、术语
 docs/contracts/        身体契约规范（人类可读）
 docs/adr/              架构决策记录
 contracts/v0.1/        JSON Schema 与示例
+prototype/             第 0 期 laapd-lite 参考原型（Python）
 tools/                 契约校验脚本
 ```
 
@@ -79,6 +80,10 @@ tools/                 契约校验脚本
 ```bash
 python3 -m pip install jsonschema
 python3 tools/validate_contracts.py
+
+cd prototype
+PYTHONPATH=. python3 -m laapd_lite demo
+python3 -m unittest discover -s tests -v
 ```
 
 ## 文档索引
@@ -87,6 +92,8 @@ python3 tools/validate_contracts.py
 - [docs/architecture.md](docs/architecture.md) — 分层架构与数据流
 - [docs/contracts/body-event-bus.md](docs/contracts/body-event-bus.md) — 身体事件总线 v0.1
 - [docs/contracts/lifeform-permission.md](docs/contracts/lifeform-permission.md) — 生命体权限与主权 v0.1
+- [docs/contracts/appfunction-capability-mapping.md](docs/contracts/appfunction-capability-mapping.md) — AppFunctions → LAAP 能力目录映射
+- [prototype/README.md](prototype/README.md) — laapd-lite 参考原型与 loopback 协议
 - [docs/android-integration.md](docs/android-integration.md) — Android 侧落地蓝图
 - [docs/glossary.md](docs/glossary.md) — 术语表
 - [docs/roadmap.md](docs/roadmap.md) — 路线图与验收标准

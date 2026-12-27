@@ -23,6 +23,8 @@
 - 存在界面最小版:悬浮卡片 + 确认面板 + 停止开关。
 - 动作:优先复用 DSH-Go 手机工具与 `laap-phone-autopilot`,失败再补 UI 自动化。
 
+**进展（2026-12-28）**：`prototype/laapd_lite/` 参考原型已实现，16 项测试通过：事件校验、感官同意、有界 TTL 总线、L0–L3 权限门、确认令牌、幂等、审计链、主权状态与 loopback socket。尚未接入 Android 通知/无障碍与真实执行器。
+
 **验收**
 
 1. 4 个示例事件通过 `tools/validate_contracts.py`。
